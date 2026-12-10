@@ -1,15 +1,20 @@
 # Saber's career: About, its text copy and the about-me data read this
 roles:
   - id: sidechain
-    title: Virtual Cell Challenge 2026
+    title: "Research Scientist, Single-Cell Perturbation Modeling"
     org: Sidechain
     org_url: /sidechain/
+    place: "Vancouver, BC, Canada"
     start: "2026-08"
+    end: "2026-12"
     lines:
-      - "Built a zero-shot model predicting transcriptome-wide responses to gene knockdown in unseen cell lines"
-      - "Ran the project as a research group of one scientist and a team of AI coding agents (Claude Code)"
+      - "Ranked 44th of 807 teams (top 6%) in Arc Institute’s Virtual Cell Challenge 2026 as a one-person team; on the final round’s three new cell lines the score rose 15% (0.223 → 0.256) while the other teams’ median score held flat, overtaking 61 of the 99 finalists ranked higher in validation"
+      - "Built a zero-shot model of gene-knockdown responses in new cell lines: effects pooled from nine public single-cell CRISPRi screens, re-anchored on each line’s control cells and rescaled gene by gene by a learned model"
+      - "Ran the project as one scientist directing parallel Claude Code agents: set the research directions, compute budget and every upload; designed the review protocols and decision records (2,900+ commits, 3,000+ tests)"
+      - "Released the working method as human-in-the-way, an open-source Claude Code kit (MIT) for running many AI coding sessions on one project while staying the one who decides"
     tools:
       - { name: Sidechain, url: "https://github.com/saberhq/sidechain" }
+      - { name: human-in-the-way, url: "https://github.com/saberhq/human-in-the-way" }
 
   - id: genentech
     title: Computational Scientist
@@ -22,8 +27,8 @@ roles:
     start: "2025-09"
     end: "2026-08"
     lines:
-      - "Co-led end-to-end analysis of two multi-million-cell scale genome-wide single-cell CRISPR Perturb-seq screens in breast (MCF7) and lung (A549) cancer cell lines"
-      - "Built mapdash, a CLI tool generating interactive dashboards to evaluate perturbation maps across parameter sweep runs, plus a reusable sweep orchestrator"
+      - "Co-led end-to-end analysis of two genome-wide Perturb-seq screens of millions of cells (MCF7, A549): QC, guide assignment, perturbation-effect estimation, embedding, and evaluation against protein complexes"
+      - "Built mapdash, interactive dashboards comparing perturbation maps across parameter sweeps, plus a sweep orchestrator for Nextflow pipelines on HPC (Slurm), adopted team-wide for benchmarking methods"
     tools:
       - { name: mapdash }
 
@@ -37,7 +42,7 @@ roles:
     end: "2024-08"
     lines:
       - "Designed and implemented ntEmbd, a deep learning representation-learning model for nucleotide sequences"
-      - "Co-developed NanoSim, a Nanopore multi-omics long-read synthetic sequence generation pipeline (62,000 downloads, 300+ GitHub stars)"
+      - "Co-developed and maintained NanoSim, a nanopore multi-omics long-read simulator released as a tested, versioned pipeline (64,000+ downloads, 300+ GitHub stars), enabling tool benchmarking across research areas"
     tools:
       - { name: ntEmbd, url: "https://github.com/BirolLab/ntEmbd" }
       - { name: NanoSim, url: "https://github.com/BirolLab/NanoSim" }
@@ -95,9 +100,11 @@ awards:
     text: "Reviewer for Bioinformatics, NAR Genomics and Bioinformatics, Bioinformatics Advances · Active member, International Society for Computational Biology (ISCB)"
 
 skills:
-  - "Bioinformatics & Omics"
-  - "ML & Deep Learning"
-  - "Statistical Modeling"
-  - "AI & Agentic Workflows"
-  - "Workflow & Infrastructure"
-  - "Programming & Scientific SW"
+  - "Perturb-seq & CROP-seq analysis"
+  - "Perturbation-response prediction"
+  - "Long- & short-read RNA-seq"
+  - "Representation learning in PyTorch"
+  - "Empirical-Bayes shrinkage & pooling"
+  - "Held-out validation design"
+  - "Nextflow & Slurm (HPC), cloud GPUs"
+  - "Claude Code multi-agent orchestration"

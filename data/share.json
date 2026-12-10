@@ -16,9 +16,9 @@
     },
     "about": {
       "path": "/about/",
-      "title": ["Hi, I’m", "Saber."],
+      "title": ["Hi, my name’s", "Saber :)"],
       "photo": "content/about/profile.jpg",
-      "alt": "A card that reads “Hi, I’m Saber.” beside a small round photo of Saber Hafezqorani."
+      "alt": "A card that reads “Hi, my name’s Saber :)” beside a small round photo of Saber Hafezqorani."
     },
     "blog": {
       "path": "/blog/",

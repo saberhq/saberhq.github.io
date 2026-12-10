@@ -12,19 +12,19 @@ sidechain: /sidechain/
 # links work. The long version is on /about/ (content/about/index.md).
 bio: "Hi! My name is Saber. I am a research scientist in the AI × Bio space and genuinely appreciate the fact that I’ve been fortunate to spend a big portion of my life dedicated to health science research. I created this place to share my work initially, but these days it’s gradually turning into a place where I can express myself from different perspectives. You will find my [music taste](/vibes/), photography adventures, and occasionally [long write-ups](/blog/) about things that matter the most to me. Stay around, say hi, and let’s connect about academic research, music, snowboarding, and beyond! ;)"
 news:
+  - date: Dec 2026
+    text: "Released [human-in-the-way](https://github.com/saberhq/human-in-the-way), an open-source Claude Code kit (MIT) for running many AI coding sessions on one project while staying the one who decides. The writeup: [Human in the loop OR human in the way!?](https://saberh.com/sidechain/posts/human-in-the-way/)."
+  - date: Nov 2026
+    text: "Ranked 44th of 807 teams (top 6%) in Arc Institute's Virtual Cell Challenge 2026 as a one-person team. The results: [Sidechain](https://saberh.com/sidechain/)."
   - date: Oct 2026
     text: "Started [Saber Vibes](/vibes/), a short playlist of the songs that sum up my life right now, and added an [About](/about/) page."
   - date: Aug 2026
     text: "Building Sidechain, my solo entry to Arc Institute's Virtual Cell Challenge 2026. The writeup: [What Sidechain is](https://saberh.com/sidechain/posts/what-sidechain-is/)."
   - date: Aug 2026
-    text: "Redesigned the site's typeface and color scheme ([v1.0.0](https://github.com/saberhq/saberhq.github.io/releases/tag/v1.0.0))."
-  - date: Jul 2026
     text: "Wrapped up a year at Genentech (gRED), having co-led the analysis of two genome-wide Perturb-seq screens."
   - date: Nov 2025
     text: "Attended the [scverse Conference 2025](https://scverse.org/conference2025/)."
   - date: Sep 2025
-    text: "Launched this website. Built with [Hugo](https://gohugo.io/)."
-  - date: Jul 2025
     text: "Joined Genentech (gRED) as a Computational Scientist, working on genome-wide Perturb-seq screens."
   - date: Jun 2025
     text: "Attended [ICML 2025](https://icml.cc/) in Vancouver."
