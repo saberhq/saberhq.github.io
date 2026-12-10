@@ -11,6 +11,7 @@ roles:
       - "Ranked 44th of 807 teams (top 6%) in Arc Institute’s Virtual Cell Challenge 2026 as a one-person team; on the final round’s three new cell lines the score rose 15% (0.223 → 0.256) while the other teams’ median score held flat, overtaking 61 of the 99 finalists ranked higher in validation"
       - "Built a zero-shot model of gene-knockdown responses in new cell lines: effects pooled from nine public single-cell CRISPRi screens, re-anchored on each line’s control cells and rescaled gene by gene by a learned model"
       - "Ran the project as one scientist directing parallel Claude Code agents: set the research directions, compute budget and every upload; designed the review protocols and decision records (2,900+ commits, 3,000+ tests)"
+      - "Released the working method as human-in-the-way, an open-source Claude Code kit (MIT) for running many AI coding sessions on one project while staying the one who decides"
     tools:
       - { name: Sidechain, url: "https://github.com/saberhq/sidechain" }
       - { name: human-in-the-way, url: "https://github.com/saberhq/human-in-the-way" }
@@ -99,8 +100,11 @@ awards:
     text: "Reviewer for Bioinformatics, NAR Genomics and Bioinformatics, Bioinformatics Advances · Active member, International Society for Computational Biology (ISCB)"
 
 skills:
-  - "Single-cell & genomics"
-  - "Machine learning"
-  - "Statistics"
-  - "Pipelines & infrastructure"
-  - "AI agents"
+  - "Perturb-seq & CROP-seq analysis"
+  - "Perturbation-response prediction"
+  - "Long- & short-read RNA-seq"
+  - "Representation learning in PyTorch"
+  - "Empirical-Bayes shrinkage & pooling"
+  - "Held-out validation design"
+  - "Nextflow & Slurm (HPC), cloud GPUs"
+  - "Claude Code multi-agent orchestration"

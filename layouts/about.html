@@ -41,10 +41,9 @@
         {{- with .Params.kicker }}
         <div class="sq-kicker">{{ . }}</div>
         {{- end }}
-        {{- /* A full stop at the end of the heading is drawn in vermillion, like the
-             Sidechain and Saber Vibes wordmarks. It stays real text: this one ends a sentence. */}}
+        {{- /* The heading's last mark: a full stop in vermillion, a closing ":)" in carmine. */}}
         {{- $h := .Params.heading | default .Title }}
-        <h1 class="sq-me-mark" id="sq-me-title">{{ if strings.HasSuffix $h "." }}{{ strings.TrimSuffix "." $h }}<span class="sq-me-dot">.</span>{{ else }}{{ $h }}{{ end }}</h1>
+        <h1 class="sq-me-mark" id="sq-me-title">{{ if strings.HasSuffix $h ":)" }}{{ strings.TrimSuffix ":)" $h }}<span class="sq-me-smile">:)</span>{{ else if strings.HasSuffix $h "." }}{{ strings.TrimSuffix "." $h }}<span class="sq-me-dot">.</span>{{ else }}{{ $h }}{{ end }}</h1>
         {{- with .Params.lede }}
         <p class="sq-tagline">{{ . }}</p>
         {{- end }}
