@@ -72,3 +72,10 @@ disableKinds = ["taxonomy", "term"]
 
 [caches.getresource]
   maxAge = "1h"
+
+[[module.mounts]]
+  source = "assets"
+  target = "assets"
+[[module.mounts]]
+  source = "static/images"
+  target = "assets/images"

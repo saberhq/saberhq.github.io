@@ -25,10 +25,20 @@
 {{- range $items -}}
   {{- $link := .link -}}
   {{- $desc := "" -}}
+  {{- $u := urls.Parse $link -}}
+  {{- $covers := dict -}}
   {{- with try (resources.GetRemote $link) -}}
     {{- with .Value -}}
-      {{- with findRESubmatch `<meta property="?og:description"? content="([^"]*)"` .Content 1 -}}
+      {{- $html := .Content -}}
+      {{- with findRESubmatch `<meta property="?og:description"? content="([^"]*)"` $html 1 -}}
         {{- $desc = index (index . 0) 1 | htmlUnescape -}}
+      {{- end -}}
+      {{- range $key, $re := dict "image" `<img class="?sq-cover-img"? src="?([^"\s>]+)` "image_light" `<img class="sq-cover-img sq-cover-img--light" src="?([^"\s>]+)` -}}
+        {{- with findRESubmatch $re $html 1 -}}
+          {{- $src := index (index . 0) 1 | htmlUnescape -}}
+          {{- if hasPrefix $src "/" -}}{{- $src = printf "%s://%s%s" $u.Scheme $u.Host $src -}}{{- end -}}
+          {{- $covers = merge $covers (dict $key $src) -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
@@ -39,7 +49,7 @@
     "path" (path.Base (strings.TrimSuffix "/" $link))
     "title" .title
     "dates" (dict "date" (time.AsTime .pubDate))
-    "params" (dict "description" $desc "external" $link "area" "sidechain")
+    "params" (merge $covers (dict "description" $desc "external" $link "area" "sidechain"))
     "build" (dict "render" "never" "list" "local")
   ) -}}
 {{- end -}}
