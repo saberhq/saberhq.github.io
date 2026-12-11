@@ -5,12 +5,12 @@ layout: landing
 tagline: Friendly notes on what I'm building, reading, and figuring out.
 # The about text moved to /about/ and the body here is empty, so the meta/link-preview
 # description is spelled out (it used to fall back to the body's first paragraph).
-description: "My name is Saber and I’m a research scientist with years of experience in genomics, data science, and machine learning."
+description: "My name is Saber Hafezqorani and I’m a research scientist in AI for biology, with years of experience in genomics, data science, and machine learning."
 about: /about/
 sidechain: /sidechain/
 # The short about beside the news ("About & recent news"): Saber's own words. Markdown, so
 # links work. The long version is on /about/ (content/about/index.md).
-bio: "Hi! My name is Saber. I am a research scientist in the AI × Bio space and genuinely appreciate the fact that I’ve been fortunate to spend a big portion of my life dedicated to health science research. I created this place to share my work initially, but these days it’s gradually turning into a place where I can express myself from different perspectives. You will find my [music taste](/vibes/), photography adventures, and occasionally [long write-ups](/blog/) about things that matter the most to me. Stay around, say hi, and let’s connect about academic research, music, snowboarding, and beyond! ;)"
+bio: "Hi! I’m Saber Hafezqorani, a research scientist in AI for biology. These days I’m most interested in agentic scientific research, which led me to build [Sidechain](/sidechain/), my one-person entry to Arc Institute’s Virtual Cell Challenge, and the [open-source kit](https://github.com/saberhq/human-in-the-way) that came out of it. I feel lucky that health research has been such a big part of my life, from my Ph.D. at UBC, where I developed machine learning and simulation tools for genomics such as ntEmbd and NanoSim, to a year at Genentech working on genome-wide single-cell perturbation screens. Off work, you’ll find me snowboarding, taking photos, or digging into [new music](/vibes/), and now and then I sit down for a [long write-up](/blog/). The longer story is on my About page :)"
 news:
   - date: Dec 2026
     text: "Released [human-in-the-way](https://github.com/saberhq/human-in-the-way), an open-source Claude Code kit (MIT) for running many AI coding sessions on one project while staying the one who decides. The writeup: [Human in the loop OR human in the way!?](https://saberh.com/sidechain/posts/human-in-the-way/)."
