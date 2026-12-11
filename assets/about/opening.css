@@ -11,8 +11,7 @@
   font-family: var(--font-pixel); font-weight: 400; font-size: 52.6px;
   line-height: 1; letter-spacing: 0; color: var(--ink);
 }
-.sq-me-dot { color: var(--accent); }
-.sq-me-smile { color: var(--accent-2); }
+.sq-me-dot, .sq-me-smile { color: var(--accent); }
 
 /* The photo: a circle with a hairline ring a few pixels out. The figure's padding holds the
    ring, so its outer edge (not the photo's) meets the shell edge and the section rules below.

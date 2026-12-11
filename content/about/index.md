@@ -7,7 +7,7 @@ layout: about
 bookHeadingAnchor: false
 # The words at the top of the page, top to bottom. Edit freely.
 # kicker: the small mono line (shown in capitals). heading: the big pixel line; a full stop at
-# the end is drawn in vermillion, a closing ":)" in carmine. lede: the sentence under it.
+# the end is drawn in vermillion, a closing ":)" too. lede: the sentence under it.
 kicker: "About · Saber Hafezqorani"
 heading: "Hi, my name’s Saber :)"
 lede: "I’m interested in agentic scientific research, with a focus on AI for biology. Off work, you’ll find me snowboarding or digging into new music."
