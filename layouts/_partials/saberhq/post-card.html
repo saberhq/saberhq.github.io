@@ -15,7 +15,7 @@
     {{ end }}
     {{ $src := $path }}{{ $set := "" }}
     {{ if and $res (in (slice "jpeg" "png" "webp" "gif" "tiff" "bmp") $res.MediaType.SubType) }}
-      {{ $small := $res.Fill "480x192 Center webp q80" }}{{ $large := $res.Fill "960x384 Center webp q80" }}
+      {{ $small := $res.Fill "480x96 Center webp q80" }}{{ $large := $res.Fill "960x192 Center webp q80" }}
       {{ $src = $large.RelPermalink }}{{ $set = printf "%s 480w, %s 960w" $small.RelPermalink $large.RelPermalink }}
     {{ else if $res }}{{ $src = $res.RelPermalink }}
     {{ else if hasPrefix $path "/" }}{{ $src = relURL (strings.TrimPrefix "/" $path) }}
@@ -27,7 +27,7 @@
   {{- with $banners }}
   <div class="sq-card-banner{{ if gt (len .) 1 }} sq-card-banner--themed{{ end }}">
     {{- range . }}
-    <img class="sq-card-banner-img{{ if .light }} sq-card-banner-img--light{{ end }}" src="{{ .src }}"{{ with .srcset }} srcset="{{ . }}" sizes="(max-width: 600px) 100vw, 400px"{{ end }} width="960" height="384" alt="" loading="lazy" decoding="async">
+    <img class="sq-card-banner-img{{ if .light }} sq-card-banner-img--light{{ end }}" src="{{ .src }}"{{ with .srcset }} srcset="{{ . }}" sizes="(max-width: 600px) 100vw, 400px"{{ end }} width="960" height="192" alt="" loading="lazy" decoding="async">
     {{- end }}
   </div>
   {{- end }}
