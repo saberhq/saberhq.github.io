@@ -15,7 +15,7 @@ news:
   - date: Dec 2026
     text: "Released [human-in-the-way](https://github.com/saberhq/human-in-the-way), an open-source Claude Code kit (MIT) for running many AI coding sessions on one project while staying the one who decides. The writeup: [Human in the loop OR human in the way!?](https://saberh.com/sidechain/posts/human-in-the-way/)."
   - date: Nov 2026
-    text: "Ranked 44th of 807 teams (top 6%) in Arc Institute's Virtual Cell Challenge 2026 as a one-person team. The results: [Sidechain](https://saberh.com/sidechain/)."
+    text: "Ranked 44th of 807 teams (top 5.5%) in Arc Institute's Virtual Cell Challenge 2026 as a one-person team. The results: [Sidechain](https://saberh.com/sidechain/)."
   - date: Oct 2026
     text: "Started [Saber Vibes](/vibes/), a short playlist of the songs that sum up my life right now, and added an [About](/about/) page."
   - date: Aug 2026
