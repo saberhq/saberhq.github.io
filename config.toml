@@ -82,6 +82,9 @@ disableKinds = ["taxonomy", "term"]
 [[module.mounts]]
   source = "static"
   target = "static"
+[[module.mounts]]
+  source = "assets/fonts"
+  target = "static/fonts"
 # Sidechain's pages, built by scripts/sidechain build: served at /sidechain/, read by the blog's cards
 [[module.mounts]]
   source = ".sidechain/build/sidechain"
