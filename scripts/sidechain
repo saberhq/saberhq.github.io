@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Build Sidechain's pages at the commit data/sidechain.yaml names, or move that pin.
 
-  scripts/sidechain build          fetch that commit and build its pages into .sidechain/build/sidechain/
+  scripts/sidechain build          build that commit's pages, with this site's kit, into .sidechain/build/sidechain/
   scripts/sidechain pin [COMMIT]   pin COMMIT, or the newest commit on Sidechain's main that changes its pages
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -23,6 +24,18 @@ OUT = ROOT / ".sidechain" / "build" / "sidechain"
 PATHS = ("site", "scripts/site-build")
 SPARSE = "/site/\n/scripts/site-build\n"
 API = "https://api.github.com/repos"
+PARTIALS = "layouts/_partials/saberhq/"
+KIT = (
+    *(f"assets/tokens/{n}.css" for n in ("fonts", "colors", "typography", "spacing")),
+    *(f"assets/{n}.css" for n in ("header", "post", "post-card", "footer", "share-card")),
+    "data/header.yaml",
+    "data/areas.yaml",
+    *(f"{PARTIALS}{n}.html" for n in ("site-header", "site-scripts", "post-head", "post-contents", "post-actions",
+                                      "post-card", "reading-time", "new-tab", "site-footer", "mailto", "share-card")),
+    *(f"assets/fonts/geist{f}-latin{x}.woff2" for f in ("", "-mono", "-pixel") for x in ("", "-ext")),
+    "assets/fonts/OFL.txt",
+    "assets/fonts/OFL-GeistPixel.txt",
+)
 
 
 def read_pin() -> tuple[str, str]:
@@ -55,6 +68,25 @@ def fetch(repo: str, commit: str) -> None:
     git("checkout", "-q", "--detach", "FETCH_HEAD")
 
 
+def here(*args: str) -> str:
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def use_kit() -> str:
+    site = SRC / "site"
+    for p in KIT:
+        (site / p).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / p, site / p)
+    lock = site / "kit.lock.json"
+    data = json.loads(lock.read_text(encoding="utf-8")) if lock.is_file() else {"source": "saberhq/saberhq.github.io"}
+    data["ref"] = here("describe", "--tags", "--abbrev=0", "--match", "v*")
+    data["commit"] = here("rev-parse", "HEAD")
+    data["files"] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in sorted(KIT)}
+    lock.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return data["ref"]
+
+
 def build() -> int:
     repo, commit = read_pin()
     try:
@@ -63,6 +95,13 @@ def build() -> int:
         shutil.rmtree(OUT, ignore_errors=True)
         print(f"sidechain: couldn't fetch {repo} at {commit[:7]}: {(e.stderr or '').strip()[-300:]}", file=sys.stderr)
         return 1
+    try:
+        ref = use_kit()
+    except OSError as e:
+        shutil.rmtree(OUT, ignore_errors=True)
+        print(f"sidechain: couldn't put this site's kit into the build: {e}", file=sys.stderr)
+        return 1
+    print(f"sidechain: {repo} at {commit[:7]}, with this site's kit at {ref or 'an untagged commit'}")
     r = subprocess.run([sys.executable, str(SRC / "scripts" / "site-build"), "--repo", str(SRC), "--out", str(OUT)])
     if r.returncode:
         shutil.rmtree(OUT, ignore_errors=True)
@@ -98,7 +137,7 @@ def pin(commit: str | None) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(prog="sidechain", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("build", help="build the pinned commit's pages into .sidechain/build/sidechain/")
+    sub.add_parser("build", help="build the pinned commit's pages, with this site's kit, into .sidechain/build/sidechain/")
     p = sub.add_parser("pin", help="move the pin (default: the newest commit that changes Sidechain's pages)")
     p.add_argument("commit", nargs="?", help="a commit on GitHub, full or short")
     a = ap.parse_args()
