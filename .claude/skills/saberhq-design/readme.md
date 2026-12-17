@@ -45,6 +45,7 @@ No icon set exists in the sources — the typefaces provide the glyphs (see Cont
 ## Index
 - `styles.css` — entry point; imports everything under `tokens/`
 - `tokens/` — fonts, colors (light + dark), typography, spacing
+- `fonts/` — the Geist, Geist Mono and Geist Pixel files `tokens/fonts.css` points at (OFL)
 - `guidelines/` — specimen cards (Design System tab)
 - `components/core/` — Button, Tag, Card, SectionHeader (`.jsx` + `.d.ts` + `.prompt.md`)
 - `ui_kits/website/index.html` — home page sample in the new brand (real site content)
@@ -56,5 +57,5 @@ No icon set exists in the sources — the typefaces provide the glyphs (see Cont
 - Lucide CDN fallback for functional icons (sources contain none).
 
 ## Caveats
-- Fonts load from Google Fonts as variable fonts. For print/PDF export, embed static-weight TrueType instances (Chromium PDF engine mangles variable fonts — lesson recorded in the resume project).
+- Fonts are self-hosted variable fonts (`fonts/`, Latin and Latin Extended). For print/PDF export, embed static-weight TrueType instances (Chromium PDF engine mangles variable fonts — lesson recorded in the resume project).
 - Website UI kit screens apply the NEW brand to real site content; they intentionally do not replicate the current Hugo Book theme.

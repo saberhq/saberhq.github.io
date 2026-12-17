@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Build Sidechain's pages at the commit data/sidechain.yaml names, or move that pin.
+
+  scripts/sidechain build          fetch that commit and build its pages into .sidechain/build/sidechain/
+  scripts/sidechain pin [COMMIT]   pin COMMIT, or the newest commit on Sidechain's main that changes its pages
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PIN = ROOT / "data" / "sidechain.yaml"
+SRC = ROOT / ".sidechain" / "src"
+OUT = ROOT / ".sidechain" / "build" / "sidechain"
+PATHS = ("site", "scripts/site-build")
+SPARSE = "/site/\n/scripts/site-build\n"
+API = "https://api.github.com/repos"
+
+
+def read_pin() -> tuple[str, str]:
+    text = PIN.read_text(encoding="utf-8")
+    repo = re.search(r"^repo:\s*(\S+)\s*$", text, re.M)
+    commit = re.search(r"^commit:\s*([0-9a-f]{40})\s*$", text, re.M)
+    if not repo or not commit:
+        raise SystemExit("sidechain: data/sidechain.yaml needs a repo: line and a 40-character commit: line")
+    return repo.group(1), commit.group(1)
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=SRC, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def fetch(repo: str, commit: str) -> None:
+    if (SRC / ".git").is_dir():
+        try:
+            if git("rev-parse", "HEAD") == commit:
+                return
+        except subprocess.CalledProcessError:
+            pass
+    shutil.rmtree(SRC, ignore_errors=True)
+    SRC.mkdir(parents=True)
+    git("init", "-q")
+    git("remote", "add", "origin", f"https://github.com/{repo}.git")
+    git("config", "core.sparseCheckout", "true")
+    (SRC / ".git" / "info" / "sparse-checkout").write_text(SPARSE)
+    git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit)
+    git("checkout", "-q", "--detach", "FETCH_HEAD")
+
+
+def build() -> int:
+    repo, commit = read_pin()
+    try:
+        fetch(repo, commit)
+    except subprocess.CalledProcessError as e:
+        shutil.rmtree(OUT, ignore_errors=True)
+        print(f"sidechain: couldn't fetch {repo} at {commit[:7]}: {(e.stderr or '').strip()[-300:]}", file=sys.stderr)
+        return 1
+    r = subprocess.run([sys.executable, str(SRC / "scripts" / "site-build"), "--repo", str(SRC), "--out", str(OUT)])
+    if r.returncode:
+        shutil.rmtree(OUT, ignore_errors=True)
+        print(f"sidechain: {repo} at {commit[:7]} didn't build", file=sys.stderr)
+    return r.returncode
+
+
+def api(path: str):
+    req = urllib.request.Request(f"{API}/{path}", headers={"Accept": "application/vnd.github+json",
+                                                           "User-Agent": "saberh.com sidechain pin"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def newest(repo: str) -> dict:
+    found = [c[0] for p in PATHS if (c := api(f"{repo}/commits?sha=main&path={p}&per_page=1"))]
+    return max(found, key=lambda c: c["commit"]["committer"]["date"])
+
+
+def pin(commit: str | None) -> int:
+    repo, old = read_pin()
+    c = api(f"{repo}/commits/{commit}") if commit else newest(repo)
+    new, subject = c["sha"], c["commit"]["message"].splitlines()[0]
+    if new == old:
+        print(f"sidechain: already pinned to {new[:7]} ({subject})")
+        return 0
+    PIN.write_text(f"repo: {repo}\ncommit: {new}\n", encoding="utf-8")
+    print(f"sidechain: pinned {new[:7]} ({subject}), was {old[:7]}")
+    print(f"  what changes: https://github.com/{repo}/compare/{old}...{new}")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="sidechain", description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("build", help="build the pinned commit's pages into .sidechain/build/sidechain/")
+    p = sub.add_parser("pin", help="move the pin (default: the newest commit that changes Sidechain's pages)")
+    p.add_argument("commit", nargs="?", help="a commit on GitHub, full or short")
+    a = ap.parse_args()
+    return build() if a.cmd == "build" else pin(a.commit)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

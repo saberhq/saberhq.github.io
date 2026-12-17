@@ -20,9 +20,8 @@
 })();
 </script>
 
-{{/* Geist + Geist Mono load from Google Fonts (variable) via tokens/fonts.css */}}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{{/* The fonts come from /fonts/ via tokens/fonts.css; Geist's Latin file is fetched first */}}
+<link rel="preload" href="{{ "fonts/geist-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 
 {{/* Design tokens (assets/tokens/*.css — the only source of color/type/spacing values) */}}
 {{ $tokens := slice

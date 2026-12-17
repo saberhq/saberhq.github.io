@@ -2,6 +2,7 @@
 /build/
 /public/
 /resources/
+/.sidechain/
 .hugo_build.lock
 /data/vibes.json
 /data/vibes_more.json
