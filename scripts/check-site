@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Build the site into a temporary folder and check it.
+"""Build the site, with Sidechain's pages at their pinned commit, into a temporary folder and check it.
 
-Checks: the build has no errors or warnings, every internal link and image resolves,
-every post has a title, a description, a known area and a date that isn't in the future, no
-parked section is in the sitemap, and every share card is drawn, fresh and the picture its pages'
-link previews show. Exits 1 when something fails.
+Checks: both builds have no errors or warnings, every internal link and image resolves (Sidechain's
+pages' too), every post has a title, a description, a known area and a date that isn't in the future,
+no parked section is in a sitemap, and every share card is drawn, fresh and its pages' preview picture.
 """
 
 import argparse
@@ -18,12 +17,19 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://saberh.com"
-ELSEWHERE = ("/sidechain/",)
+SIDECHAIN = "/sidechain/"
 PARKED = ("/podcast/", "/newsletter/", "/docs/")
 AREAS = re.findall(r"^([a-z_]+):", (ROOT / "data/areas.yaml").read_text(), re.M)
 ATTR = re.compile(r"""\b(?:href|src)=(?:"([^"]*)"|'([^']*)'|([^\s>"']+))""")
 PREVIEW = re.compile(r"""<meta (?:property|name)="?(og|twitter):image"? content=(?:"([^"]*)"|([^\s>]+))""")
 PHOTO = "/about/profile.jpg"
+
+
+def build_sidechain(problems: list) -> bool:
+    r = subprocess.run([sys.executable, str(ROOT / "scripts/sidechain"), "build"], capture_output=True, text=True)
+    if r.returncode:
+        problems.append(f"Sidechain's pages didn't build: {(r.stderr or r.stdout).strip()[-300:]}")
+    return r.returncode == 0
 
 
 def build(out: Path, problems: list) -> bool:
@@ -43,7 +49,7 @@ def resolves(out: Path, path: str) -> bool:
     return target.is_file() or (target / "index.html").is_file()
 
 
-def check_links(out: Path, problems: list):
+def check_links(out: Path, problems: list, sidechain: bool):
     for page in sorted(out.rglob("*.html")):
         for m in ATTR.finditer(page.read_text(errors="replace")):
             url = next(g for g in m.groups() if g is not None)
@@ -52,7 +58,7 @@ def check_links(out: Path, problems: list):
             if not url.startswith("/") or url.startswith("//"):
                 continue
             path = urlsplit(url).path
-            if path.startswith(ELSEWHERE) or resolves(out, path):
+            if (path.startswith(SIDECHAIN) and not sidechain) or resolves(out, path):
                 continue
             problems.append(f"broken link on /{page.relative_to(out).as_posix()}: {url}")
 
@@ -80,12 +86,14 @@ def check_posts(problems: list):
             problems.append(f"{name}: dated {f['date'][:10]}, after today ({today} UTC), so Hugo hides it")
 
 
-def check_sitemap(out: Path, problems: list):
-    sitemap = out / "sitemap.xml"
-    if not sitemap.exists():
-        problems.append("no sitemap.xml")
-        return
-    for loc in re.findall(r"<loc>([^<]+)</loc>", sitemap.read_text()):
+def check_sitemap(out: Path, problems: list, sidechain: bool):
+    locs = []
+    for name in ("sitemap.xml", "sidechain/sitemap.xml") if sidechain else ("sitemap.xml",):
+        if not (out / name).exists():
+            problems.append(f"no {name}")
+            continue
+        locs += re.findall(r"<loc>([^<]+)</loc>", (out / name).read_text())
+    for loc in locs:
         path = loc.replace(SITE, "") or "/"
         if path.startswith(PARKED):
             problems.append(f"sitemap lists a parked page: {loc}")
@@ -101,7 +109,7 @@ def check_cards(out: Path, problems: list):
         problems.append(f"share-cards --check failed: {r.stderr.strip()[-200:]}")
     for page in sorted(out.rglob("*.html")):
         text, name = page.read_text(errors="replace"), "/" + page.relative_to(out).as_posix()
-        if "og:title" not in text:
+        if name.startswith(SIDECHAIN) or "og:title" not in text:
             continue
         found = [(m.group(1), urlsplit((m.group(2) or m.group(3)).replace(SITE, "")).path)
                  for m in PREVIEW.finditer(text)]
@@ -121,9 +129,10 @@ def main() -> int:
     problems = []
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(a.keep).resolve() if a.keep else Path(tmp)
+        sidechain = build_sidechain(problems)
         if build(out, problems):
-            check_links(out, problems)
-            check_sitemap(out, problems)
+            check_links(out, problems, sidechain)
+            check_sitemap(out, problems, sidechain)
             check_cards(out, problems)
         check_posts(problems)
     if problems:
