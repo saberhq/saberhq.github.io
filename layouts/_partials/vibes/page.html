@@ -19,11 +19,11 @@
 {{- if not $url }}{{ with $v }}{{ with .playlist }}{{ $url = .url }}{{ end }}{{ end }}{{ end }}
 {{- if not $url }}{{ warnf "vibes: no playlist URL - set `playlist:` in content/vibes/index.md" }}{{ end }}
 
-{{- /* The wall: the first ten songs, in playlist order; entries without an id or a name are skipped. */ -}}
+{{- /* The wall: every song of the playlist, in its order; entries without an id or a name are skipped. */ -}}
 {{- $songs := slice }}
 {{- with $v }}{{ with .tracks }}
   {{- range . }}
-    {{- if and (lt (len $songs) 10) (reflect.IsMap .) .id .name }}{{ $songs = $songs | append . }}{{ end }}
+    {{- if and (reflect.IsMap .) .id .name }}{{ $songs = $songs | append . }}{{ end }}
   {{- end }}
 {{- end }}{{ end }}
 {{- $n := len $songs }}
@@ -35,15 +35,16 @@
 {{- $teaser := slice }}
 {{- range $tiles }}
   {{- $k := .album_url | default .medium | default .id }}
-  {{- if and (lt (len $teaser) 30) (not (in $keys $k)) }}{{ $teaser = $teaser | append . }}{{ end }}
+  {{- if and (lt (len $teaser) 60) (not (in $keys $k)) }}{{ $teaser = $teaser | append . }}{{ end }}
   {{- $keys = $keys | append $k }}
 {{- end }}
 
-{{- /* Wall shape: the songs plus one open slot (at most ten cells), four across; the teaser takes the last column of rows two and three. */ -}}
-{{- $slots := cond (lt $n 10) (add $n 1) 10 }}
-{{- $hasTeaser := and $teaser (ge $slots 5) }}
-{{- $cols := cond (le $slots 4) $slots 4 }}
-{{- $rows := cond $hasTeaser 3 (int (math.Ceil (div $slots 4.0))) }}
+{{- /* Wall shape: equal covers as large as the room allows; the page's script fits it to the window. */ -}}
+{{- $shape := dict "cols" 4 "rows" 3 "free" 0 "captions" "full" "scroll" false "few" false "max" 260 "colsS" 2 "freeS" 0 "colsM" 3 "freeM" 0 }}
+{{- if $n }}{{ $shape = partial "vibes/shape" (dict "n" $n "top" $hasTop) }}{{ end }}
+{{- $sizes := "(max-width: 600px) 46vw, 14vw" }}
+{{- if eq $n 1 }}{{ $sizes = "(max-width: 900px) 92vw, 400px" }}{{ else if eq $n 2 }}{{ $sizes = "(max-width: 600px) 46vw, 320px" }}{{ end }}
+{{- $tracksText := printf "%d %s" $n (cond (eq $n 1) "track" "tracks") }}
 {{- $first := 10 }}
 {{- if lt $total 100 }}{{ $first = int (math.Floor (math.Sqrt $total)) }}{{ end }}
 {{- /* Songs with a page of their own, and the first listens Saber dated himself (first_heard in a song's entry). */ -}}
@@ -72,7 +73,9 @@
   {{ partial "saberhq/site-header" . }}
 
   <main>
-    <div class="vb-stage" style="--n-cols: {{ $cols }}; --n-rows: {{ $rows }}" data-stage data-view="{{ $view }}" data-wall-href="{{ $wallHref }}" data-arts-href="{{ $artsHref }}" data-title-wall="{{ $titleWall }}" data-title-arts="{{ $titleArts }}" data-arts-data="{{ $wallHref }}albumarts.json" data-songs-href="{{ $songsHref }}">
+    <div class="vb-stage" style="--n-cols: {{ $shape.cols }}; --n-rows: {{ $shape.rows }}; --n-free: {{ $shape.free }}; --s-max: {{ $shape.max }}px; --cols-m: {{ $shape.colsM }}; --free-m: {{ $shape.freeM }}; --cols-s: {{ $shape.colsS }}; --free-s: {{ $shape.freeS }}" data-captions="{{ $shape.captions }}" data-free="{{ $shape.free }}" data-free-m="{{ $shape.freeM }}" data-free-s="{{ $shape.freeS }}"{{ if $shape.few }} data-few{{ end }}{{ if $shape.scroll }} data-scroll{{ end }} data-stage data-view="{{ $view }}" data-wall-href="{{ $wallHref }}" data-arts-href="{{ $artsHref }}" data-title-wall="{{ $titleWall }}" data-title-arts="{{ $titleArts }}" data-arts-data="{{ $wallHref }}albumarts.json" data-songs-href="{{ $songsHref }}">
+
+      <span class="vb-probe" aria-hidden="true"><b></b><i data-captions="full"></i><i data-captions="line"></i><i data-captions="none"></i></span>
 
       <section class="vb-story" aria-labelledby="vb-title">
         {{- with $main.Params.kicker }}
@@ -86,7 +89,7 @@
         <p class="vb-lede">{{ . }}</p>
         {{- end }}
         {{- with $main.Params.body }}
-        <p class="vb-body">{{ $main.RenderString . }}</p>
+        <p class="vb-body">{{ $main.RenderString (replace . "{tracks}" $tracksText) }}</p>
         {{- end }}
         {{- with $main.Params.signoff }}
         <p class="vb-sign">{{ . }}</p>
@@ -175,7 +178,7 @@
                 {{- $liked := "" }}{{ $pos := 0 }}
                 {{- range $i, $t := $tiles }}{{ if eq $t.id $tr.id }}{{ $liked = $t.liked }}{{ if $t.rank }}{{ $pos = add $i 1 }}{{ end }}{{ end }}{{ end }}
               <li class="vb-item" data-name="{{ $tr.name }}" data-by="{{ $by }}"{{ with $tr.album }}{{ with .name }} data-album="{{ . }}"{{ end }}{{ end }}{{ with $liked }} data-liked="{{ . }}"{{ end }}{{ with $pos }} data-pos="{{ . }}"{{ end }}{{ with $src }} data-medium="{{ . }}"{{ end }}>
-                <a class="vb-sleeve" href="{{ $own | default $href }}"{{ if not $own }} target="_blank" rel="noopener"{{ end }} tabindex="-1" aria-hidden="true">{{ with $src }}<img src="{{ . }}"{{ if and $big (ne $big .) }} srcset="{{ . }} 300w, {{ $big }} 640w" sizes="(max-width: 600px) 46vw, 14vw"{{ end }} width="300" height="300" alt="" decoding="async" referrerpolicy="no-referrer">{{ end }}</a>
+                <a class="vb-sleeve" href="{{ $own | default $href }}"{{ if not $own }} target="_blank" rel="noopener"{{ end }} tabindex="-1" aria-hidden="true">{{ with $src }}<img src="{{ . }}"{{ if and $big (ne $big .) }} srcset="{{ . }} 300w, {{ $big }} 640w" sizes="{{ $sizes }}"{{ end }} width="300" height="300" alt="" decoding="async" referrerpolicy="no-referrer">{{ end }}</a>
                 <div class="vb-cap">
                   <p class="vb-title" dir="auto" title="{{ $tr.name }}"><a class="vb-title-link" href="{{ $own | default $href }}"{{ if not $own }} target="_blank" rel="noopener"{{ end }}>{{ $tr.name }}{{ if not $own }}<span class="vb-sr"> — opens on Spotify</span>{{ end }}</a></p>
                   {{- with $by }}
@@ -184,20 +187,114 @@
                 </div>
               </li>
               {{- end }}
-              {{- if lt $n 10 }}
-              <li class="vb-open" aria-hidden="true"><div class="vb-open-sleeve">room for<br>{{ index (slice "zero" "one" "two" "three" "four" "five" "six" "seven" "eight" "nine") (sub 10 $n) }} more</div></li>
-              {{- end }}
             </ul>
-            {{- if $hasTeaser }}
-            {{- /* Album Arts teaser: the top albums' covers, opening the Album Arts view */}}
-            <a class="vb-teaser" href="{{ $artsHref }}">
+            {{- if $teaser }}
+            {{- /* The last row's free cells: a patch of Album Arts, opening that view */}}
+            <a class="vb-teaser" href="{{ $artsHref }}" data-name="Album Arts">
               <span class="vb-teaser-frame" aria-hidden="true"><span class="vb-teaser-grid">
                 {{- range $teaser }}<img src="{{ .small | default .medium }}"{{ if and .small .medium }} srcset="{{ .small }} 64w, {{ .medium }} 300w" sizes="48px"{{ end }} width="64" height="64" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">{{ end -}}
-              </span></span>
+              </span><span class="vb-teaser-label"><span class="vb-teaser-word">Album Arts </span>→</span></span>
               <span class="vb-cap"><span class="vb-title">Album Arts<span class="vb-sr">, every cover in one picture</span></span></span>
             </a>
             {{- end }}
             </div>
+            <p class="vb-nameline" aria-hidden="true" data-name-line>Point at a cover to see its name.</p>
+            {{- /* fits the wall to the window before the first paint, and again when the window changes */}}
+            <script>
+            (function () {
+              var stage = document.querySelector('[data-stage]'), wall = stage.querySelector('.vb-wall'), probe = stage.querySelector('.vb-probe');
+              if (!window.matchMedia) return;
+              var n = wall.querySelectorAll('.vb-item').length;
+              var wide = matchMedia('(min-width: 901px)'), pointer = matchMedia('(hover: hover)');
+              function read(el) {
+                var c = getComputedStyle(el);
+                return { name: el.getAttribute('data-captions'), gx: parseFloat(c.width), cap: parseFloat(c.height), gy: parseFloat(c.marginTop), line: parseFloat(c.paddingTop), min: parseFloat(c.marginLeft) };
+              }
+              function fit() {
+                if (!wide.matches) return;
+                var room = getComputedStyle(probe.querySelector('b')), box = getComputedStyle(stage), H = parseFloat(room.height), max = parseFloat(room.marginLeft);
+                // the width the columns really get: a scrollbar can make it less than the stylesheet's
+                var W = Math.min(parseFloat(room.width), stage.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight) - parseFloat(room.paddingLeft) - parseFloat(room.paddingRight));
+                var modes = Array.prototype.map.call(probe.querySelectorAll('i'), read), pick = null, m, c;
+                if (!(W > 0) || !(H > 0)) return;
+                // covers alone need a pointer to show their names
+                if (!pointer.matches) modes.pop();
+                for (var i = 0; i < modes.length && !pick; i++) {
+                  m = modes[i];
+                  var shapes = [], best = 0, top = null;
+                  for (c = 1; c <= n; c++) {
+                    var r = Math.ceil(n / c), s = Math.min((W - (c - 1) * m.gx) / c, (H - m.line - r * m.cap - (r - 1) * m.gy) / r, max);
+                    shapes.push({ c: c, r: r, s: s, free: c * r - n });
+                    best = Math.max(best, s);
+                  }
+                  // within 6% of the largest cover: the fewest free cells, then the larger cover
+                  shapes.forEach(function (o) {
+                    if (o.s >= 0.94 * best && (!top || o.free < top.free || (o.free === top.free && o.s > top.s))) top = o;
+                  });
+                  if (top && top.s >= m.min) pick = top;
+                }
+                var scroll = !pick;
+                if (scroll) {
+                  c = Math.max(1, Math.min(n, Math.floor((W + m.gx) / (m.min + m.gx))));
+                  pick = { c: c, r: Math.ceil(n / c), free: (c - n % c) % c };
+                }
+                stage.setAttribute('data-captions', m.name);
+                stage.setAttribute('data-free', pick.free);
+                if (scroll) stage.setAttribute('data-scroll', ''); else stage.removeAttribute('data-scroll');
+                stage.style.setProperty('--n-cols', pick.c);
+                stage.style.setProperty('--n-rows', pick.r);
+                stage.style.setProperty('--n-free', pick.free);
+                var first = wall.querySelector('.vb-sleeve'), px = first ? Math.ceil(first.getBoundingClientRect().width) : 0;
+                if (px) wall.querySelectorAll('.vb-sleeve img[srcset]').forEach(function (img) { if (img.sizes !== px + 'px') img.sizes = px + 'px'; });
+              }
+              fit();
+              window.addEventListener('resize', fit);
+              [wide, pointer].forEach(function (q) { if (q.addEventListener) q.addEventListener('change', fit); else q.addListener(fit); });
+
+              // the patch: whole covers, in the rows and columns that leave the most even margin
+              var tframe = wall.querySelector('.vb-teaser-frame');
+              if (tframe && window.ResizeObserver) {
+                var tgrid = tframe.firstElementChild, imgs = tgrid.children;
+                new ResizeObserver(function () {
+                  var w = tframe.clientWidth, h = tframe.clientHeight, pad = 10, best = null;
+                  if (!w || !h) return;
+                  for (var c = 1; c <= 20; c++) for (var q = 1; q <= 8 && c * q <= imgs.length; q++) {
+                    var size = Math.min((w - 2 * pad) / c, (h - 2 * pad) / q), off = Math.abs((w - c * size) - (h - q * size));
+                    if (size >= 24 && size <= 46 && (!best || off < best.off - 0.5 || (off < best.off + 0.5 && size > best.size))) best = { c: c, q: q, size: size, off: off };
+                  }
+                  if (!best) best = { c: 1, q: 1, size: Math.max(0, Math.min(w, h) - 2 * pad) };
+                  tgrid.style.setProperty('--tcols', best.c);
+                  tgrid.style.setProperty('--tc', best.size + 'px');
+                  tgrid.style.height = best.q * best.size + 'px';
+                  for (var i = 0; i < imgs.length; i++) imgs[i].hidden = i >= best.c * best.q;
+                }).observe(tframe);
+              }
+
+              // covers alone: the name of the cover under the pointer or the keyboard, on the line under the wall
+              var line = stage.querySelector('[data-name-line]'), idle = line.textContent;
+              function say(e) {
+                var el = e.target.closest ? e.target.closest('.vb-item, .vb-teaser') : null;
+                if (!el) return;
+                var name = document.createElement('b'), by = el.getAttribute('data-by');
+                name.dir = 'auto';
+                name.textContent = el.getAttribute('data-name') || '';
+                line.textContent = '';
+                line.appendChild(name);
+                if (by) {
+                  var who = document.createElement('span');
+                  who.dir = 'auto';
+                  who.textContent = by;
+                  line.appendChild(document.createTextNode(' · '));
+                  line.appendChild(who);
+                }
+              }
+              function hush(e) { if (!e.relatedTarget || !wall.contains(e.relatedTarget)) line.textContent = idle; }
+              wall.addEventListener('mouseover', say);
+              wall.addEventListener('focusin', say);
+              wall.addEventListener('mouseleave', hush);
+              wall.addEventListener('focusout', hush);
+            })();
+            </script>
             {{- else }}
             <p class="vb-empty">The wall is empty for a moment — the playlist itself is <a href="{{ $url }}" target="_blank" rel="noopener">on Spotify <span aria-hidden="true">↗</span><span class="sq-sr-only"> (opens in a new tab)</span></a></p>
             {{- end }}
@@ -296,24 +393,6 @@
       var firstTab = tabs.querySelector('button');
       if (firstTab) pick(firstTab.getAttribute('data-range'));
       if (location.hash === '#most-played') tabs.parentNode.open = true;
-    }
-
-    // the teaser: whole covers, in as many rows as keep the frame's margins most even
-    var tframe = document.querySelector('.vb-teaser-frame');
-    if (tframe && window.ResizeObserver) {
-      var tgrid = tframe.firstElementChild;
-      new ResizeObserver(function () {
-        var css = getComputedStyle(tgrid), cols = +css.getPropertyValue('--tcols') || 3, pad = parseFloat(css.getPropertyValue('--pad')) || 0;
-        var W = tframe.clientWidth, H = tframe.clientHeight, w = W - 2 * pad, h = H - 2 * pad, ideal = h / (w / cols), best = null;
-        [Math.floor(ideal), Math.ceil(ideal)].forEach(function (rows) {
-          if (rows < 1) return;
-          var tc = Math.min(w / cols, h / rows), off = Math.abs((W - cols * tc) - (H - rows * tc));
-          if (!best || off < best.off) best = { rows: rows, tc: tc, off: off };
-        });
-        if (!best) return;
-        tgrid.style.setProperty('--tc', best.tc + 'px');
-        tgrid.style.height = best.rows * best.tc + 'px';
-      }).observe(tframe);
     }
 
     // the close-up (Album Arts only): the cover under the pointer or the keyboard, with its song or album

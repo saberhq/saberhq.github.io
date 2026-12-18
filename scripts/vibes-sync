@@ -43,7 +43,7 @@ SCOPE = " ".join(SCOPES)
 KEYCHAIN_SERVICE = "saberhq-vibes"
 CREDENTIALS = ("SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET", "SPOTIFY_REFRESH_TOKEN")
 
-MAX_TRACKS = 10
+MAX_TRACKS = 100
 PAGE_SIZE = 50
 MAX_PAGES = 40
 TIMEOUT_S = 20
@@ -826,7 +826,7 @@ def read_vibes(spotify: Spotify, playlist_id: str, log: Log, result: Result) -> 
                  "(local files, unavailable songs)")
     result.total = len(tracks)
     if len(tracks) > MAX_TRACKS:
-        log.notice(f"the playlist has {len(tracks)} songs; the page shows the first {MAX_TRACKS}")
+        log.notice(f"the playlist has {len(tracks)} songs; the page takes the first {MAX_TRACKS}")
     return {
         "playlist": build_playlist(meta, playlist_id),
         "source": "spotify-web-api",
