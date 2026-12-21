@@ -3,7 +3,7 @@
 
 A card is a strip (the mark and the address), a pixel title and one companion: a tag, a line,
 chips, a photo or pixel art. Each missing or stale one is drawn to assets/share/<key>.png.
-Drawing needs Google Chrome; --check doesn't.
+Drawing needs chrome-headless-shell on PATH; --check doesn't.
 """
 
 from __future__ import annotations
@@ -17,11 +17,10 @@ import struct
 import subprocess
 import sys
 import tempfile
-import time
 import zlib
 from pathlib import Path
 
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = "chrome-headless-shell"
 SIZE = (1200, 630)
 TOKENS = ("fonts", "colors", "typography", "spacing")
 STYLE = "assets/share-card.css"
@@ -169,34 +168,19 @@ def stamped(png: bytes, mark: str) -> bytes:
     return png[:head] + chunk + png[head:]
 
 
-def chrome(args: list, done, wait: float = 45.0) -> bool:
+def chrome(args: list, made: Path, wait: float = 45.0) -> bool:
     profile = tempfile.mkdtemp(prefix="share-cards-")
-    p = subprocess.Popen(
-        [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
-         "--force-device-scale-factor=1", "--blink-settings=preferredColorScheme=1",
-         "--allow-file-access-from-files",
-         "--virtual-time-budget=8000", f"--user-data-dir={profile}", *args],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    end = time.time() + wait
-    ok = False
-    while time.time() < end and not ok:
-        time.sleep(0.25)
-        ok = done()
-    p.kill()
-    p.wait()
-    subprocess.run(["pkill", "-9", "-f", f"user-data-dir={profile}"], capture_output=True)
+    try:
+        subprocess.run(
+            [CHROME, "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--use-mock-keychain",
+             "--force-device-scale-factor=1", "--blink-settings=preferredColorScheme=1",
+             "--allow-file-access-from-files",
+             "--virtual-time-budget=8000", f"--user-data-dir={profile}", *args],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=wait)
+    except (OSError, subprocess.TimeoutExpired):
+        subprocess.run(["pkill", "-9", "-f", f"user-data-dir={profile}"], capture_output=True)
     shutil.rmtree(profile, ignore_errors=True)
-    return ok
-
-
-def settled(path: Path):
-    seen = {"size": -1}
-
-    def done() -> bool:
-        size = path.stat().st_size if path.exists() else 0
-        same, seen["size"] = size > 0 and size == seen["size"], size
-        return same
-    return done
+    return made.exists() and made.stat().st_size > 0
 
 
 def missing_fonts(root: Path, tmp: Path) -> list:
@@ -208,7 +192,7 @@ def missing_fonts(root: Path, tmp: Path) -> list:
         f"Promise.all({names}.map(f => document.fonts.load('40px \"' + f + '\"').then(r => r.length ? '' : f, () => f)))"
         f".then(m => {{ document.body.style.background = m.some(Boolean) ? '#f00' : '#0f0'; }});"
         f"</script></body></html>")
-    if not chrome([f"--window-size=8,8", f"--screenshot={out}", probe.as_uri()], settled(out)):
+    if not chrome([f"--window-size=8,8", f"--screenshot={out}", probe.as_uri()], out):
         return ["Chrome wrote nothing"]
     rows = zlib.decompress(b"".join(body for kind, body in chunks(out.read_bytes()) if kind == b"IDAT"))
     return [] if rows[1:3] == b"\x00\xff" else ["one of " + ", ".join(FONTS)]
@@ -217,7 +201,7 @@ def missing_fonts(root: Path, tmp: Path) -> list:
 def draw(card: dict, root: Path, out: Path, tmp: Path) -> str:
     src, shot = tmp / f"{card['key']}.html", tmp / f"{card['key']}.png"
     src.write_text(page(card, root.as_uri()))
-    if not chrome([f"--window-size={SIZE[0]},{SIZE[1]}", f"--screenshot={shot}", src.as_uri()], settled(shot)):
+    if not chrome([f"--window-size={SIZE[0]},{SIZE[1]}", f"--screenshot={shot}", src.as_uri()], shot):
         return "Chrome wrote no picture"
     w, h, _ = read(shot)
     if (w, h) != SIZE:
@@ -298,6 +282,9 @@ def main() -> int:
     for card in cards:
         if card not in todo:
             print(f"{card['key']}: fresh")
+    if todo and not shutil.which(CHROME):
+        print(f"share-cards: {CHROME} is not on PATH; nothing drawn", file=sys.stderr)
+        return 1
     failed = 0
     with tempfile.TemporaryDirectory(prefix="share-cards-") as t:
         tmp = Path(t)
