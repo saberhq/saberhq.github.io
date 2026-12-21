@@ -20,6 +20,7 @@
 }
 .vb-body a, .vb-body a:visited { color: var(--accent-3); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .vb-body a:hover { color: var(--ink); }
+.vb-body a[aria-current="page"], .vb-body a[aria-current="page"]:visited, .vb-body a[aria-current="page"]:hover { color: inherit; text-decoration: none; cursor: default; }
 .vb-sign { margin: 6px 0 0; font-size: clamp(14px, 0.98vw, 16px); line-height: 1.6; color: var(--ink-2); }
 .vb-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: var(--space-3); }
 

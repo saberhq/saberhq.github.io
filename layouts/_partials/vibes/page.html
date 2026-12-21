@@ -725,15 +725,23 @@
     function setView(view, push) {
       stage.setAttribute('data-view', view);
       document.querySelectorAll('[data-panel]').forEach(function (p) { p.inert = p.getAttribute('data-panel') !== view; });
-      document.querySelectorAll('.vb-tab').forEach(function (t) {
-        if (t.getAttribute('data-to') === view) t.setAttribute('aria-current', 'page');
-        else t.removeAttribute('aria-current');
-      });
+      mark(view);
       if (titles[view]) document.title = titles[view];
       trail();
       if (push) { try { history.pushState(null, '', paths[view]); } catch (e) {} }
       rest();
       if (view === 'arts') arts.start();
+    }
+    // the view's name on the blue line, and a link in the note to the view you're on, read as current
+    function mark(view) {
+      document.querySelectorAll('.vb-tab').forEach(function (t) {
+        if (t.getAttribute('data-to') === view) t.setAttribute('aria-current', 'page');
+        else t.removeAttribute('aria-current');
+      });
+      document.querySelectorAll('.vb-body a[href]').forEach(function (a) {
+        if (a.origin === location.origin && viewOf(a.pathname) === view) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
     }
     // the header's trail reads SABER H. / VIBES in both views (Album Arts is a view of Saber Vibes)
     function trail() {
@@ -756,6 +764,7 @@
       if (to && to !== stage.getAttribute('data-view')) setView(to, false);
     });
     trail();
+    mark(stage.getAttribute('data-view'));
     if (stage.getAttribute('data-view') === 'arts') arts.start();
     else {
       var later = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
