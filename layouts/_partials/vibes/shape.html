@@ -1,0 +1,52 @@
+{{- /* The wall's shape for n songs before the page's script fits it: columns, rows, free cells, captions. Context: n, top (Most played is on the page). */ -}}
+{{- $n := int .n }}
+{{- $few := le $n 2 }}
+{{- /* the room at 1440 by 900 */ -}}
+{{- $w := 658.0 }}
+{{- $h := cond .top 688.0 736.0 }}
+{{- $max := cond (eq $n 1) 400.0 (cond (eq $n 2) 320.0 260.0) }}
+{{- $t := cond $few 17.0 13.0 }}
+{{- $a := cond $few 14.5 12.0 }}
+{{- $modes := slice
+  (dict "name" "full" "gx" 18.0 "gy" 21.6 "cap" (add 12.0 (mul 2.6 $t) (mul 1.35 $a)) "min" 100.0)
+  (dict "name" "line" "gx" 14.0 "gy" 14.0 "cap" 41.775 "min" 84.0) }}
+{{- $pick := dict }}
+{{- $last := dict }}
+{{- range $modes }}
+  {{- if not $pick }}
+    {{- $m := . }}
+    {{- $last = . }}
+    {{- $best := 0.0 }}
+    {{- $shapes := slice }}
+    {{- range $c := seq $n }}
+      {{- $r := int (math.Ceil (div (float $n) $c)) }}
+      {{- $sw := div (sub $w (mul (sub $c 1) $m.gx)) $c }}
+      {{- $sh := div (sub $h (mul $r $m.cap) (mul (sub $r 1) $m.gy)) $r }}
+      {{- $s := math.Min (math.Min $sw $sh) $max }}
+      {{- $shapes = $shapes | append (dict "cols" $c "rows" $r "s" $s "free" (sub (mul $c $r) $n)) }}
+      {{- if gt $s $best }}{{ $best = $s }}{{ end }}
+    {{- end }}
+    {{- /* within 6% of the largest cover: the fewest free cells, then the larger cover */ -}}
+    {{- $top := dict }}
+    {{- range $shapes }}
+      {{- if ge .s (mul 0.94 $best) }}
+        {{- if or (not $top) (lt .free $top.free) (and (eq .free $top.free) (gt .s $top.s)) }}{{ $top = . }}{{ end }}
+      {{- end }}
+    {{- end }}
+    {{- if and $top (ge $top.s $m.min) }}{{ $pick = merge $top (dict "captions" $m.name "scroll" false) }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- if not $pick }}
+  {{- $c := int (math.Floor (div (add $w $last.gx) (add $last.min $last.gx))) }}
+  {{- if gt $c $n }}{{ $c = $n }}{{ end }}
+  {{- $r := int (math.Ceil (div (float $n) $c)) }}
+  {{- $pick = dict "cols" $c "rows" $r "free" (sub (mul $c $r) $n) "captions" $last.name "scroll" true }}
+{{- end }}
+{{- /* small screens: the columns follow the count, the page scrolls */ -}}
+{{- $cs := cond (eq $n 1) 1 (cond (le $n 8) 2 3) }}
+{{- $cm := cond (eq $n 1) 1 (cond (le $n 6) 3 (cond (le $n 12) 4 5)) }}
+{{- return (merge $pick (dict
+  "few" $few "max" $max
+  "colsS" $cs "freeS" (mod (sub $cs (mod $n $cs)) $cs)
+  "colsM" $cm "freeM" (mod (sub $cm (mod $n $cm)) $cm)
+)) -}}

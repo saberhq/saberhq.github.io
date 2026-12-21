@@ -10,6 +10,16 @@ a.vb-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3
 .vb-tab-dot { color: var(--ink-4); }
 .vb-views { flex: 1 0 auto; display: grid; grid-template: "view" 1fr / minmax(0, 1fr); }
 .vb-view { grid-area: view; min-width: 0; }
+/* the area keeps room for Album Arts' square; a shorter wall sits in its middle, and the note drops with it */
+@media (min-width: 901px) {
+  .vb-stage {
+    --area-h: min(var(--room-h), var(--wall-w));
+    --wall-h: calc(var(--rows) * (var(--s) + var(--cap)) + (var(--rows) - 1) * var(--gy) + var(--name-line));
+    --drop: max(0px, (var(--area-h) - var(--wall-h)) / 2);
+  }
+  .vb-story, .vb-right { padding-top: var(--drop); }
+  .vb-views { min-height: calc(var(--area-h) - var(--drop)); }
+}
 [data-view="wall"] .vb-view--arts, [data-view="arts"] .vb-view--wall { visibility: hidden; }
 /* Spotify attribution: the official logo files, unmodified */
 a.vb-spotify, a.vb-spotify:visited { display: block; flex: none; line-height: 0; margin-left: var(--space-5); }

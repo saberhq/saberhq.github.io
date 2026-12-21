@@ -377,7 +377,7 @@ def describe_found(tracks: list) -> str:
     count = len(tracks)
     text = f"Found {count} song{'s' if count != 1 else ''}, e.g. {sync.describe_song(tracks[0])}."
     if count > sync.MAX_TRACKS:
-        text += f" (The page shows the first {sync.MAX_TRACKS}.)"
+        text += f" (The page takes the first {sync.MAX_TRACKS}.)"
     return text
 
 

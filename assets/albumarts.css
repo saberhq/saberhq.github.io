@@ -39,6 +39,7 @@
 }
 .vb-closeup { --sq: min(120px, 100cqh); }
 @container close (max-height: 90px) { .vb-closeup { display: none; } }
+@container close (max-height: 119px) { .vb-closeup-idle { visibility: hidden; } }
 .vb-closeup [hidden] { display: none; }
 .vb-closeup p { margin: 0; }
 .vb-closeup-idle {
